@@ -1,0 +1,11 @@
+extends: default
+configuration:
+  pageTitle: NOG
+  pageTitleSuffix: ""
+  ignorePatterns:
+    - private
+    - templates
+    - .obsidian
+    - .github
+    - README.md
+  publishAssets: referenced

@@ -1,0 +1,35 @@
+name: Build NOG and publish site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nog-pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - id: quartz
+        uses: quartz-community/action@v1
+        with:
+          directory: .
+          upload-pages-artifact: false
+
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          personal_token: ${{ secrets.SITE_DEPLOY_TOKEN }}
+          external_repository: szsurfing/notebook-site
+          publish_branch: main
+          publish_dir: ${{ steps.quartz.outputs.output }}
+          force_orphan: true
