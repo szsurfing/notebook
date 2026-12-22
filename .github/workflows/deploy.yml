@@ -1,4 +1,4 @@
-name: Build NOG and publish site
+name: Deploy NOG to GitHub Pages
 
 on:
   push:
@@ -7,29 +7,30 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 concurrency:
-  group: nog-pages
+  group: pages
   cancel-in-progress: false
 
 jobs:
-  build-and-publish:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
-
-      - id: quartz
-        uses: quartz-community/action@v1
+          fetch-depth: 0 # full history, for created and modified dates
+      - uses: quartz-community/action@v1
         with:
-          directory: .
-          upload-pages-artifact: false
+          directory: . # Obsidian vault lives at the repository root
 
-      - uses: peaceiris/actions-gh-pages@v4
-        with:
-          personal_token: ${{ secrets.SITE_DEPLOY_TOKEN }}
-          external_repository: szsurfing/notebook-site
-          publish_branch: main
-          publish_dir: ${{ steps.quartz.outputs.output }}
-          force_orphan: true
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
