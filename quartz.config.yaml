@@ -2,6 +2,7 @@ extends: default
 configuration:
   pageTitle: NOG
   pageTitleSuffix: ""
+  baseUrl: szsurfing.github.io/notebook
   ignorePatterns:
     - private
     - templates
